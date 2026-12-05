@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 using JetBrains.Annotations;
 using SS14.Launcher.Utility;
@@ -15,6 +15,10 @@ namespace SS14.Launcher.Models.Data;
 [UsedImplicitly]
 public static class CVars
 {
+    public static readonly CVarDef<int> SignalEffects = CVarDef.Create("SignalEffects", 0);
+    public static readonly CVarDef<bool> SignalAudio = CVarDef.Create("SignalAudio", false);
+    public static readonly CVarDef<string> SignalConnectionHistory = CVarDef.Create("SignalConnectionHistory", "");
+    public static readonly CVarDef<int> SignalServerSort = CVarDef.Create("SignalServerSort", 0);
     public static readonly CVarDef<int> RuCmEngineMode = CVarDef.Create("RuCmEngineMode", 0);
 
     /// <summary>

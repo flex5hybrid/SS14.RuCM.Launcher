@@ -47,6 +47,8 @@ public class LauncherMessaging
         }
 
         var actualPipeName = ConfigConstants.LauncherCommandsNamedPipeName;
+        if (ConfigConstants.UseSignalTestProfile)
+            actualPipeName += ".SignalTest";
 
         // NOTE: On Unix, NamedPipeStream allows passing full rooted file paths.
         if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { } runtimeDir && !string.IsNullOrEmpty(runtimeDir))
@@ -122,7 +124,7 @@ public class LauncherMessaging
         // Handle initial commands before actually doing server stuff (as there may be no server).
         foreach (string s in _initialCommands)
         {
-            await lc.QueueCommand(s);
+            await lc.QueueCommand(s).ConfigureAwait(false);
         }
 
         // Actual server code
@@ -139,13 +141,8 @@ public class LauncherMessaging
                 if (token.IsCancellationRequested) break;
                 try
                 {
-                    while (!sr.EndOfStream)
-                    {
-                        // Can't be cancelled
-                        var line = await sr.ReadLineAsync().WaitAsync(token).ConfigureAwait(false);
-                        if (line != null)
-                            await lc.QueueCommand(line);
-                    }
+                    while (await sr.ReadLineAsync(token).ConfigureAwait(false) is { } line)
+                        await lc.QueueCommand(line).ConfigureAwait(false);
 
                     _pipeServer.Disconnect();
                 }

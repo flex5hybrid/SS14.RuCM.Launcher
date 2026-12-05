@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -12,48 +12,82 @@
     <vm:MainWindowViewModel />
   </Design.DataContext>
 
-  <Panel>
+  <UserControl.Styles>
+    <StyleInclude Source="avares://SS14.Launcher/Theme/SignalHeader.xaml" />
+    <Style Selector="TabControl.signal-tabs /template/ Panel#PART_TabPanel">
+      <Setter Property="Background" Value="#101611" />
+    </Style>
+    <Style Selector="TabControl.signal-tabs /template/ Panel#PART_Edge">
+      <Setter Property="Background" Value="#39433A" />
+      <Setter Property="MinHeight" Value="1" />
+    </Style>
+    <Style Selector="TabControl.signal-tabs TabItem">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="16,7" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="TabControl.signal-tabs TabItem:selected /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="#EFB35C" />
+      <Setter Property="Background" Value="#1D271F" />
+    </Style>
+    <Style Selector="Button.signal-flat">
+      <Setter Property="Background" Value="#141C16" />
+      <Setter Property="BorderBrush" Value="#39433A" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
+                            BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}"
+                            Foreground="{TemplateBinding Foreground}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.signal-flat:pointerover /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="#EFB35C" />
+    </Style>
+  </UserControl.Styles>
+  <Panel Background="#0C100E">
     <DockPanel LastChildFill="true">
       <!-- Header -->
       <Panel DockPanel.Dock="Top">
         <Panel.Background>
-          <SolidColorBrush Color="#212126" />
+          <SolidColorBrush Color="#101611" />
         </Panel.Background>
 
         <DockPanel Name="HeaderPanel" Classes="MainWindowHeader">
           <!-- Logo -->
-          <Image DockPanel.Dock="Left" HorizontalAlignment="Left" Height="60" Margin="0, 0, 0, 8"
-                 Source="{DynamicResource LogoLong}" />
-          <!--<v:Logo DockPanel.Dock="Left" Height="60" HorizontalAlignment="Left" Margin="0, 8"></v:Logo>-->
-          <Grid DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"
-                ColumnDefinitions="Auto, Auto" RowDefinitions="Auto, Auto" Margin="0, 0, 3, 0">
-            <!-- Discord link -->
-            <Button Grid.Row="0" Grid.Column="0" MinWidth="90"
-                    Command="{Binding OnDiscordButtonPressed}" Classes="OpenBoth"
-                    Margin="0, 6, 2, 2">
+          <TextBlock DockPanel.Dock="Left" Text="SIGNAL  /  RuCM" VerticalAlignment="Center"
+                     FontFamily="Consolas" FontWeight="Bold" Foreground="#E3E6DB" Margin="24,0" />
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right"
+                      VerticalAlignment="Center" Spacing="6" Margin="8,6,16,6">
+            <Button Classes="signal-header" Command="{Binding OnDiscordButtonPressed}">
               <v:IconLabel Icon="{DynamicResource InfoIcon-discord}"
                            Content="{loc:Loc main-window-header-link-discord}" />
             </Button>
-
-            <!-- Website link -->
-            <Button Grid.Row="0" Grid.Column="1" MinWidth="90"
-                    Command="{Binding OnWebsiteButtonPressed}" Classes="OpenLeft"
-                    Margin="0, 6, 0, 2">
-              <v:IconLabel Icon="{DynamicResource InfoIcon-web}" Content="{loc:Loc main-window-header-link-website}" />
+            <Button Classes="signal-header" Command="{Binding OnWebsiteButtonPressed}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <v:IconLabel Icon="{DynamicResource InfoIcon-web}"
+                             Content="{loc:Loc main-window-header-link-website}" />
+                <Path Data="M 1,7 L 7,1 M 3,1 H 7 V 5" Stroke="#AAB7A9"
+                      StrokeThickness="1" VerticalAlignment="Center" />
+              </StackPanel>
             </Button>
-
-            <!-- Account drop down -->
-            <v:AccountDropDown Grid.ColumnSpan="2" Grid.Row="1"
+            <v:AccountDropDown Width="154" Margin="5,0,0,0"
                                IsEnabled="{Binding $parent.DataContext.AccountDropDownVisible}"
                                DataContext="{Binding AccountDropDown}" />
-          </Grid>
+          </StackPanel>
         </DockPanel>
       </Panel>
-      <Panel DockPanel.Dock="Top" Classes="GoldLineHorizontal" />
+      <Panel DockPanel.Dock="Top" Background="#39433A" Height="1" />
       <Grid>
         <!-- Main tabbed layout when logged in -->
-        <TabControl IsVisible="{Binding LoggedIn}" ItemsSource="{Binding Tabs}" TabStripPlacement="Bottom"
-                    SelectedIndex="{Binding SelectedIndex,Mode=TwoWay}" Margin="0 4 0 0">
+        <TabControl Classes="signal-tabs" IsVisible="{Binding LoggedIn}" ItemsSource="{Binding Tabs}" TabStripPlacement="Top"
+                    SelectedIndex="{Binding SelectedIndex,Mode=TwoWay}" Margin="0">
           <TabControl.ItemTemplate>
             <DataTemplate DataType="mainWindowTabs:MainWindowTabViewModel">
               <TextBlock Text="{Binding Name}" />

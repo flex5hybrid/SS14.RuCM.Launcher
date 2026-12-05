@@ -6,6 +6,7 @@ using Microsoft.Toolkit.Mvvm.Input;
 using Microsoft.Toolkit.Mvvm.Messaging;
 using SS14.Launcher.Localization;
 using SS14.Launcher.Models.Data;
+using SS14.Launcher.Models.EngineManager;
 using SS14.Launcher.Models.ServerStatus;
 using static SS14.Launcher.Utility.HubUtility;
 
@@ -66,8 +67,13 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
 
     public void ConnectPressed()
     {
-        ConnectingViewModel.StartConnect(_windowVm, Address);
+        ConnectingViewModel.StartConnect(_windowVm, ServerAddress);
     }
+
+    public string ServerAddress => RuCmEngineSelection.ResolveHubAddress(Address, _cacheData.HubAddress);
+    public bool IsRuCm => RuCmEngineSelection.IsTrustedServer(ServerAddress);
+    public bool ShowEngineMode => IsRuCm && RuCmEngine.SupportsCurrentPlatform();
+    public OptionsTabViewModel Options => _windowVm.OptionsTab;
 
     public FavoriteServer? Favorite { get; }
 
@@ -83,10 +89,11 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
 
     public string Name => Favorite?.Name ?? _cacheData.Name ?? _fallbackName;
 
-    private string FavoriteButtonText => IsFavorite
+    public string FavoriteButtonText => IsFavorite
         ? _loc.GetString("server-entry-remove-favorite")
         : _loc.GetString("server-entry-add-favorite");
 
+    public string FavoriteMark => IsFavorite ? "★" : "☆";
     public bool IsFavorite => _cfg.FavoriteServers.Lookup(Address).HasValue;
 
     public bool ViewedInFavoritesPane { get; set; }
@@ -192,6 +199,8 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
         }
 
         _cfg.CommitConfig();
+        OnPropertyChanged(nameof(FavoriteMark));
+        OnPropertyChanged(nameof(FavoriteButtonText));
     }
 
     public void FavoriteRaiseButtonPressed()
@@ -208,6 +217,7 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
     public void Receive(FavoritesChanged message)
     {
         OnPropertyChanged(nameof(IsFavorite));
+        OnPropertyChanged(nameof(FavoriteMark));
         OnPropertyChanged(nameof(FavoriteButtonText));
     }
 
@@ -256,6 +266,7 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
 
             case nameof(IServerStatusData.Status):
                 OnPropertyChanged(nameof(IsOnline));
+                OnPropertyChanged(nameof(ServerStatusString));
                 OnPropertyChanged(nameof(ServerStatusString));
                 OnPropertyChanged(nameof(PlayerCountString));
                 OnPropertyChanged(nameof(Description));

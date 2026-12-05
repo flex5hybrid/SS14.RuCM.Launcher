@@ -224,7 +224,7 @@ login-login-busy-logging-in = Вход…
 # Strings for the "login" view on login
 login-login-error-title = Не удалось войти
 # Strings for the general main window layout of the launcher
-main-window-title = Лаунчер Space Station 14
+main-window-title = RuCM SIGNAL
 # Strings for the general main window layout of the launcher
 main-window-header-link-website = Веб-сайт
 # Strings for the general main window layout of the launcher
@@ -573,3 +573,33 @@ tab-options-rucm-engine = Движок RuCM
 tab-options-rucm-stable = Стабильный
 tab-options-rucm-experimental = Экспериментальный
 tab-options-rucm-standard = Стандартный (официальный)
+
+signal-play-rucm = Играть в RuCM
+signal-sort-servers = Сортировка серверов
+signal-sort-players = По числу игроков
+signal-sort-name = По названию
+signal-history = История попыток
+signal-history-launched = Клиент запущен
+signal-history-connection-failed = Ошибка подключения
+signal-history-update-failed = Ошибка проверки или загрузки
+signal-history-launch-failed = Ошибка запуска клиента
+signal-history-cancelled = Отменено
+signal-retry = Повторить
+signal-dismiss = Закрыть
+signal-menu-play = ▪  ИГРАТЬ
+signal-menu-settings = ▪  НАСТРОЙКИ
+signal-menu-exit = ▪  ВЫХОД
+signal-favorites = Избранное
+signal-all-servers = Все серверы
+signal-effects = Эффекты интерфейса
+signal-effects-full = Полные
+signal-effects-reduced = Сокращённые
+signal-effects-disabled = Выключены
+signal-audio = Звуки интерфейса
+signal-server-name = НАЗВАНИЕ
+signal-server-players = ИГРОКИ
+signal-checking-session = Проверка сеанса SS14…
+signal-auth-required = Сервер требует входа в аккаунт SS14. Войдите и подключитесь снова.
+signal-checking-compatibility = Проверка данных о совместимости…
+signal-untrusted-enhanced-endpoint = Сервер перенаправил запрос с доверенного адреса. Подключение с движком RuCM отменено.
+signal-preparing-rucm-engine = проверка манифеста и подготовка движка RuCM

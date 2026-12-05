@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -33,6 +33,27 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
     private readonly LocalizationManager _loc;
 
     private int _selectedIndex;
+    private int _runningClients;
+
+    public bool QuietWindow { get; set; }
+    public bool CanDrift => !QuietWindow && _runningClients == 0
+        && OptionsTab.SignalEffects == 0 && SignalEffects.SystemAllowsMotion;
+    public bool CanTransition => !QuietWindow && _runningClients == 0
+        && OptionsTab.SignalEffects != 2 && SignalEffects.SystemAllowsMotion;
+
+
+
+    public void RefreshSignalEffects()
+    {
+        OnPropertyChanged(nameof(CanDrift));
+        OnPropertyChanged(nameof(CanTransition));
+    }
+
+    internal void ClientSessionChanged(bool running)
+    {
+        _runningClients += running ? 1 : -1;
+        RefreshSignalEffects();
+    }
 
     public DataManager Cfg => _cfg;
     [ObservableProperty] private bool _outOfDate;
@@ -55,6 +76,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
         NewsTab = new NewsTabViewModel();
         HomeTab = new HomePageViewModel(this);
         OptionsTab = new OptionsTabViewModel();
+        OptionsTab.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(OptionsTab.SignalEffects))
+                RefreshSignalEffects();
+        };
 
         Tabs = new List<MainWindowTabViewModel>
         {
@@ -107,6 +133,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
         get => _selectedIndex;
         set
         {
+            if (value < 0 || value >= Tabs.Count || value == _selectedIndex)
+                return;
+
             var previous = Tabs[_selectedIndex];
             previous.IsSelected = false;
 
@@ -115,6 +144,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
                 OnPropertyChanging();
                 _selectedIndex = value;
                 OnPropertyChanged();
+                if (!QuietWindow && _runningClients == 0 && OptionsTab.SignalAudio)
+                    SignalEffects.PlayNavigationTone();
             }
 
             RunSelectedOnTab();
@@ -142,12 +173,20 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
         BusyTask = _loc.GetString("main-window-busy-checking-update");
         await CheckLauncherUpdate();
         BusyTask = _loc.GetString("main-window-busy-checking-login-status");
-        await CheckAccounts();
-        BusyTask = null;
+        try
+        {
+            await CheckAccounts();
+        }
+        finally
+        {
+            BusyTask = null;
+        }
 
         if (_cfg.SelectedLoginId is { } g && _loginMgr.Logins.TryLookup(g, out var login))
         {
-            TrySwitchToAccount(login);
+            // Leave an unverified account available for a deliberate retry in the account menu.
+            if (login.Status != AccountLoginStatus.Unsure)
+                TrySwitchToAccount(login);
         }
 
         // We should now start reacting to commands.
@@ -255,6 +294,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
         }, TimeSpan.FromSeconds(1), DispatcherPriority.Normal);
     }
 
+    public void SelectTabHome() => SelectedIndex = 0;
+    public void SelectTabOptions() => SelectedIndex = 3;
+
     public void SelectTabServers()
     {
         SelectedIndex = Tabs.IndexOf(ServersTab);
@@ -296,7 +338,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
             OverlayViewModel = new AuthErrorsOverlayViewModel(this, _loc.GetString("main-window-error-connecting-auth-server"),
                 new[]
                 {
-                    e.InnerException?.Message ?? _loc.GetString("main-window-error-unknown")
+                    e.InnerException?.Message ?? e.Message
                 });
         }
         finally

@@ -42,6 +42,7 @@ public partial class Connector : ObservableObject
     [ObservableProperty] private ConnectionStatus _status = ConnectionStatus.None;
     [ObservableProperty] private bool _clientExitedBadly;
     [ObservableProperty] private bool _privacyPolicyDifferentVersion;
+    public event Action? ClientSessionEnded;
     public ServerPrivacyPolicyInfo? PrivacyPolicyInfo { get; private set; }
 
     public async void Connect(string address, CancellationToken cancel = default)
@@ -96,17 +97,27 @@ public partial class Connector : ObservableObject
 
         var (info, parsedAddr, infoAddr, responseInfoAddr) = await GetServerInfoAsync(address, cancel);
 
+        if (info.BuildInformation == null || info.AuthInformation == null)
+            throw new ConnectException(ConnectionStatus.ConnectionFailed);
+
+        Status = ConnectionStatus.CheckingSession;
+        if (info.AuthInformation.Mode == AuthMode.Required && _loginManager.ActiveAccount == null)
+            throw new ConnectException(ConnectionStatus.AuthenticationRequired);
+
         await HandlePrivacyPolicyAsync(info, cancel);
 
-        // Run update.
+        Status = ConnectionStatus.CheckingCompatibility;
+        if (string.IsNullOrWhiteSpace(info.BuildInformation.EngineVersion))
+            throw new ConnectException(ConnectionStatus.ConnectionFailed);
+
+        var mode = _cfg.GetCVar(CVars.RuCmEngineMode);
+        var supported = RuCmEngine.SupportsCurrentPlatform();
+        var channel = RuCmEngineSelection.SelectChannel(infoAddr, responseInfoAddr, mode, supported);
+        if (channel == null && supported && mode is RuCmEngineSelection.Stable or RuCmEngineSelection.Experimental
+            && RuCmEngineSelection.IsTrustedServer(address))
+            throw new ConnectException(ConnectionStatus.UntrustedEnhancedEndpoint);
+
         Status = ConnectionStatus.Updating;
-
-        // Must have been set when retrieving build info (inferred to be automatic zipping).
-        Debug.Assert(info.BuildInformation != null, "info.BuildInformation != null");
-
-        var channel = RuCmEngineSelection.SelectChannel(infoAddr, responseInfoAddr,
-            _cfg.GetCVar(CVars.RuCmEngineMode), RuCmEngine.SupportsCurrentPlatform());
-
         var installation = await RunUpdateAsync(info.BuildInformation, cancel, channel);
 
         var connectAddress = GetConnectAddress(info, infoAddr);
@@ -295,7 +306,14 @@ public partial class Connector : ObservableObject
             if (!clientProc.HasExited)
             {
                 Status = ConnectionStatus.ClientRunning;
-                await waitClient;
+                try
+                {
+                    await waitClient;
+                }
+                finally
+                {
+                    ClientSessionEnded?.Invoke();
+                }
                 return;
             }
 
@@ -455,7 +473,7 @@ public partial class Connector : ObservableObject
     {
         if (!UriHelper.TryParseSs14Uri(address, out var parsedAddress))
         {
-            Log.Error("Invalid URI in GetServerInfoAsync: {Uri}", address);
+            Log.Error("Invalid server address supplied for connection.");
             throw new ConnectException(ConnectionStatus.ConnectionFailed);
         }
 
@@ -484,6 +502,10 @@ public partial class Connector : ObservableObject
                 }
             }
             return (info, parsedAddress, infoAddr, response.RequestMessage?.RequestUri);
+        }
+        catch (OperationCanceledException e) when (!cancel.IsCancellationRequested)
+        {
+            throw new ConnectException(ConnectionStatus.ConnectionFailed, e);
         }
         catch (Exception e) when (e is JsonException or HttpRequestException or InvalidDataException)
         {
@@ -813,6 +835,10 @@ public partial class Connector : ObservableObject
         Connecting,
         AwaitingPrivacyPolicyAcceptance,
         ConnectionFailed,
+        CheckingSession,
+        AuthenticationRequired,
+        CheckingCompatibility,
+        UntrustedEnhancedEndpoint,
         StartingClient,
         ClientRunning,
         ClientExited,

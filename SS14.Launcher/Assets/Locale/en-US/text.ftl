@@ -155,7 +155,7 @@ login-confirmation-busy = Logging in…
 
 ## Strings for the general main window layout of the launcher
 
-main-window-title = Space Station 14 Launcher
+main-window-title = RuCM SIGNAL
 main-window-header-link-discord = Discord
 main-window-header-link-website = Website
 main-window-out-of-date = Launcher out of date
@@ -394,3 +394,33 @@ tab-options-rucm-engine = RuCM engine
 tab-options-rucm-stable = Stable
 tab-options-rucm-experimental = Experimental
 tab-options-rucm-standard = Standard (official)
+
+signal-play-rucm = Play RuCM
+signal-sort-servers = Sort servers
+signal-sort-players = By player count
+signal-sort-name = By name
+signal-history = Connection history
+signal-history-launched = Client launched
+signal-history-connection-failed = Connection failed
+signal-history-update-failed = Verification or download failed
+signal-history-launch-failed = Client launch failed
+signal-history-cancelled = Cancelled
+signal-retry = Retry
+signal-dismiss = Close
+signal-menu-play = ▪  PLAY
+signal-menu-settings = ▪  SETTINGS
+signal-menu-exit = ▪  EXIT
+signal-favorites = Favorites
+signal-all-servers = All servers
+signal-effects = Interface effects
+signal-effects-full = Full
+signal-effects-reduced = Reduced
+signal-effects-disabled = Disabled
+signal-audio = Interface sounds
+signal-server-name = SERVER
+signal-server-players = PLAYERS
+signal-checking-session = Checking the SS14 session…
+signal-auth-required = This server requires an SS14 account. Sign in and connect again.
+signal-checking-compatibility = Checking compatibility information…
+signal-untrusted-enhanced-endpoint = The server redirected the trusted request. The RuCM engine connection was cancelled.
+signal-preparing-rucm-engine = checking the manifest and preparing the RuCM engine
